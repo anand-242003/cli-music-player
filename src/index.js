@@ -7,17 +7,32 @@ songs.forEach((song, index) => {
     console.log(index + ": " + song);
 });
 
-console.log("Choose a song:");
+console.log("\nPress Up/Down to choose a song, Enter to play, Ctrl+C to exit");
+
+let choice = 0;
+process.stdin.setRawMode(true);
+process.stdin.resume();
 
 process.stdin.on("data", (data) => {
-    const input = data.toString().trim();
-    const choice = Number(input);
+    if (data[0] === 0x03) {
+        process.exit();
+    }
 
-    const selectedSong = songs[choice];
+    if (data[0] === 0x1b && data[1] === 0x5b) {
+        if (data[2] === 0x41 && choice > 0) {
+            choice--;
+            console.log("Selected: " + songs[choice]);
+        }
+        if (data[2] === 0x42 && choice < songs.length - 1) {
+            choice++;
+            console.log("Selected: " + songs[choice]);
+        }
+    }
 
-    console.log("You selected:", selectedSong);
-
-    const songPath = "./songs/" + selectedSong;
-
-    spawn("afplay", [songPath]);
+    if (data[0] === 0x0d) {
+        console.log("Playing: " + songs[choice]);
+        const songPath = "./songs/" + songs[choice];
+        spawn("afplay", [songPath]);
+        process.exit();
+    }
 });
